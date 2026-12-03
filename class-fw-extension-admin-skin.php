@@ -66,6 +66,7 @@ class FW_Extension_Admin_Skin extends FW_Extension {
 		add_action( 'admin_init', [ $this, '_action_register_color_scheme' ] );
 		add_filter( 'get_user_option_admin_color', [ $this, '_filter_admin_color' ], 20 );
 		add_action( 'admin_enqueue_scripts', [ $this, '_action_enqueue' ], 5 );
+		add_action( 'admin_enqueue_scripts', [ $this, '_action_enqueue_instant_nav' ], 20 );
 		add_action( 'admin_head', [ $this, '_action_head_mode_script' ], 0 );
 
 		// The Customizer is skinned through its OWN path, not is_enabled().
@@ -321,6 +322,9 @@ class FW_Extension_Admin_Skin extends FW_Extension {
 			'bg_scrim'         => '34',
 			'bg_blur'          => '18',
 			'allow_user_bg'    => true,
+			'instant_nav'      => false,
+			'instant_nav_top'  => '3',
+			'instant_nav_fade' => true,
 		];
 
 		$out = [];
@@ -1005,6 +1009,67 @@ class FW_Extension_Admin_Skin extends FW_Extension {
 		] );
 
 		$this->enqueue_commands( $version );
+	}
+
+	/**
+	 * Instant navigation: build the screens a person uses most BEFORE they
+	 * click, so wp-admin stops paying a full page build per menu click.
+	 *
+	 * Independent of the skin itself (someone on classic wp-admin gains the
+	 * same speed), so it is gated on its own switch, not on is_enabled().
+	 * All the choosing happens in the browser - usage is learned per user in
+	 * localStorage and nothing is written to the database. The server's only
+	 * job is to say how many screens may be built ahead.
+	 *
+	 * @internal
+	 */
+	public function _action_enqueue_instant_nav() {
+		if ( ! is_user_logged_in() ) {
+			return;
+		}
+		$settings = $this->get_settings();
+		if ( empty( $settings['instant_nav'] ) ) {
+			return;
+		}
+
+		// Full-screen apps route themselves and are not menu-driven.
+		global $pagenow;
+		if ( in_array( $pagenow, [ 'customize.php', 'site-editor.php' ], true ) ) {
+			return;
+		}
+
+		$version = $this->manifest->get_version();
+		$top     = max( 0, min( 5, (int) $settings['instant_nav_top'] ) );
+
+		wp_enqueue_script(
+			'fw-admin-instant-nav',
+			fw_min_uri( $this->get_declared_URI( '/static/js/instant-nav.js' ) ),
+			[],
+			$version,
+			true
+		);
+		wp_localize_script( 'fw-admin-instant-nav', 'fwInstantNav', [
+			'top'  => $top,
+			'user' => get_current_user_id(),
+			'site' => get_current_blog_id(),
+		] );
+
+		if ( ! empty( $settings['instant_nav_fade'] ) ) {
+			// Cross-document view transition: the new screen fades in instead of
+			// flashing white, and the sidebar is pinned so only the content moves.
+			// Both pages must opt in, which every admin page does while this is on.
+			// Skipped entirely for people who ask for reduced motion.
+			wp_register_style( 'fw-admin-instant-nav', false, [], $version );
+			wp_enqueue_style( 'fw-admin-instant-nav' );
+			wp_add_inline_style(
+				'fw-admin-instant-nav',
+				'@media (prefers-reduced-motion: no-preference){'
+				. '@view-transition{navigation:auto}'
+				. '#adminmenuwrap{view-transition-name:fw-adminmenu}'
+				. '::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}'
+				. '}'
+			);
+		}
 	}
 
 	/**

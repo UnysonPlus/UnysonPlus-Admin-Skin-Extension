@@ -13,7 +13,7 @@ $manifest['description'] = __(
 
 $manifest['thumbnail']   = 'thumbnail.svg';
 
-$manifest['version']     = '1.1.70';
+$manifest['version']     = '1.1.73';
 $manifest['display']     = true;
 $manifest['standalone']  = true;
 
@@ -35,6 +35,30 @@ $manifest['requires_wp']  = '6.0';
 /**
  * Changelog
  * -----------------------------------------------------------------------------
+ * 1.1.73 - Instant navigation (Speed box, off by default). wp-admin is a
+ *         multi-page app: every menu click rebuilds the whole screen on the
+ *         server, and a logged-in request never gets a page cache, so each
+ *         click cost 1.2-1.4 s even on a quiet local install. This builds the
+ *         screens a person opens most BEFORE the click with the Speculation
+ *         Rules API: the top N (Screens to build ahead, default 3) as soon as
+ *         the current page is idle, every other menu item when the pointer
+ *         rests on it. Measured on a test install: 1,293-1,343 ms down to
+ *         3-5 ms from click to a loaded screen.
+ *
+ *         The ranking is learned per user in localStorage (static/js/
+ *         instant-nav.js) with a gentle decay, so nothing is written to the
+ *         database. A prerendered page waits for prerenderingchange before it
+ *         counts as a visit, or it would vote for itself. Links that DO
+ *         something are never built ahead, because prerendering runs the
+ *         target: post.php and post-new.php (edit lock, auto-draft), the
+ *         Customizer and Site Editor, the update and install screens, and any
+ *         URL carrying action, nonce, delete or activate arguments. Skipped on
+ *         a data-saver connection and in background tabs. Independent of the
+ *         skin (its own switch, not is_enabled()), so classic wp-admin gains
+ *         it too. Smooth page changes adds a cross-document view transition
+ *         with the sidebar pinned, never under reduced motion. Chromium only;
+ *         other browsers behave exactly as before.
+ *
  * 1.1.67 - The Background setting is one picker, and its stored shape changed.
  *         A preset, a colour and an image are alternatives, never combined, but
  *         the screen listed all three permanently: a site reading

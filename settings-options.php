@@ -172,6 +172,43 @@ $options = [
 			],
 		],
 	],
+	'speed_box' => [
+		'title'   => __( 'Speed', 'fw' ),
+		'type'    => 'box',
+		'options' => [
+			'group_speed' => [
+				'type'    => 'group',
+				'options' => [
+					'instant_nav'      => [
+						'label' => __( 'Instant navigation', 'fw' ),
+						'desc'  => __( 'Open the screens you use most without waiting. Each admin page is normally built from scratch on every click, and logged-in pages are never cached. This builds the screens you open most often in the background while you read the current one, and any other menu item as soon as your pointer rests on it, so the click itself is instant. It learns from your own clicks in this browser only &mdash; nothing is stored on the server, and each person gets their own ranking. Links that DO something (trash, delete, activate, opening a post in the editor) are never built ahead. Works in Chrome and Edge; other browsers simply behave as before. Each screen built ahead is one extra page request on your server.', 'fw' ),
+						'type'  => 'switch',
+						'value' => false,
+					],
+					'instant_nav_top'  => [
+						'label'   => __( 'Screens to build ahead', 'fw' ),
+						'desc'    => __( 'How many of your most-used screens are built as soon as a page has finished loading. More means more of your clicks are instant, at the cost of that many extra page requests each time you change screen. The rest of the menu is still built on hover.', 'fw' ),
+						'type'    => 'select',
+						'choices' => [
+							'0' => __( 'None (hover only)', 'fw' ),
+							'1' => __( '1', 'fw' ),
+							'2' => __( '2', 'fw' ),
+							'3' => __( '3 (default)', 'fw' ),
+							'4' => __( '4', 'fw' ),
+							'5' => __( '5', 'fw' ),
+						],
+						'value'   => '3',
+					],
+					'instant_nav_fade' => [
+						'label' => __( 'Smooth page changes', 'fw' ),
+						'desc'  => __( 'Fade between admin screens instead of flashing white, with the sidebar held still. Only while Instant navigation is on, and never for people who have asked their system for reduced motion.', 'fw' ),
+						'type'  => 'switch',
+						'value' => true,
+					],
+				],
+			],
+		],
+	],
 	'layout_box' => [
 		'title'   => __( 'Layout', 'fw' ),
 		'type'    => 'box',

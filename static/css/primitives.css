@@ -3692,21 +3692,44 @@ body.upa .wp-block[data-type="core/widget-area"] .components-panel__body > .comp
 	color: var(--upa-text);
 }
 
-/* Core pins a menu row to a fixed 382px, which inside the skin's wider editor
- * column leaves the right half empty and makes the list look unfinished. Let
- * the rows fill their column instead.
+/*
+ * Menu rows keep core's own 382px width.
  *
- * Depth indentation is unaffected: core indents by margin-left (30px a level)
- * and its drag logic reads that left offset, not the row's width. */
-body.upa #menu-to-edit .menu-item-bar .menu-item-handle,
-body.upa #menu-to-edit .menu-item-handle,
-body.upa #menu-to-edit .menu-item-settings {
-	width: auto;
-	max-width: none;
+ * The skin used to stretch them across the editor column, on the grounds that
+ * a 382px row left the right half empty. What that actually did was stretch
+ * `.item-title` -- a <label> for the row's bulk-select checkbox -- to 1096px
+ * on a wide screen, and a label does not carry the move cursor. Measured
+ * across the bar at ten points: with the row stretched, EIGHT of them reported
+ * `cursor: default`, so the drag affordance was missing from about 78% of the
+ * row and the rows read as undraggable.
+ *
+ * Narrowing alone does not fix that -- at 382px the label still covers ~51% --
+ * so the cursor is dealt with separately below. The width goes back to stock
+ * because that is what the rows are built for, and it keeps the editor
+ * consistent with every other WordPress install the user opens.
+ */
+
+/*
+ * The drag cursor across the WHOLE bar.
+ *
+ * Core gives `.menu-item-handle` `cursor: move`, but `.item-title` inside it
+ * is a <label>, which resets to the default arrow. So most of the row looked
+ * like plain text while only the strip right of the title said "drag me".
+ * The row IS draggable there -- jQuery UI's handle is the whole
+ * `.menu-item-handle` -- so this only makes the cursor tell the truth.
+ */
+body.upa #menu-to-edit .menu-item-handle .item-title,
+body.upa #menu-to-edit .menu-item-handle .item-title .menu-item-title {
+	cursor: move;
 }
 
-body.upa #menu-to-edit .menu-item {
-	max-width: 100%;
+/*
+ * ...except in Bulk Select, where the label really is the checkbox's click
+ * target (`#menu-to-edit` gains `.bulk-selection` while that mode is on).
+ */
+body.upa #menu-to-edit.bulk-selection .menu-item-handle .item-title,
+body.upa #menu-to-edit.bulk-selection .menu-item-handle .item-title .menu-item-title {
+	cursor: pointer;
 }
 
 /* The loose instruction line + Bulk Select between two cards read as stray

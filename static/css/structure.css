@@ -1698,24 +1698,49 @@ body.upa.is-fullscreen-mode #adminmenuback {
  * ------------------------------------------------------------------------ */
 
 @media screen and (max-width: 960px) {
+	/*
+	 * Below 960px WordPress collapses the menu itself, with `auto-fold` rather
+	 * than `folded`. That is a DIFFERENT class, so none of the folded-rail
+	 * design above reaches this state, and it used to carry its own geometry --
+	 * a second, thinner copy that had drifted badly. Measured at 948px against
+	 * the hand-folded rail: items 18px tall instead of 40px, 1px apart instead
+	 * of 2px, and the icon 10px off the rail's centre axis, because each item
+	 * was forced to the full 64px while the menu around it had 10px of side
+	 * padding (so the item was 20px wider than the column it sat in). Stacked
+	 * 18px rows a pixel apart is what "squished" looks like.
+	 *
+	 * The numbers now come from the same token and match the folded rail.
+	 * `auto-fold` is on the body at EVERY width (it means "this menu folds
+	 * below 960px", not "it is folded"), so these cannot simply be added to the
+	 * folded selectors above -- the media query is what scopes them. Keep the
+	 * two in step: a change to the folded rail belongs here too.
+	 */
+	body.upa.auto-fold {
+		--upa-rail-w: 48px;
+	}
+
 	body.upa.auto-fold #adminmenuback,
 	body.upa.auto-fold #adminmenuwrap,
-	body.upa.auto-fold #adminmenu,
+	body.upa.auto-fold #adminmenu {
+		width: var(--upa-rail-w, 48px);
+	}
+
 	body.upa.auto-fold #adminmenu li.menu-top {
-		width: 64px;
+		width: auto;
+		margin: 2px 0;
 	}
 
 	body.upa.auto-fold #wpcontent,
 	body.upa.auto-fold #wpfooter {
-		margin-left: 64px;
+		margin-left: var(--upa-rail-w, 48px);
 	}
 
 	body.upa.auto-fold #wpadminbar {
-		padding-left: 64px;
+		padding-left: var(--upa-rail-w, 48px);
 	}
 
 	body.upa.auto-fold #adminmenu {
-		padding: 6px 10px 12px;
+		padding: 6px 2px 12px;
 	}
 
 	body.upa.auto-fold .upa-brand-name,
@@ -1760,9 +1785,17 @@ body.upa.is-fullscreen-mode #adminmenuback {
 		justify-content: center;
 	}
 
-	body.upa.auto-fold #adminmenu li.menu-top > a {
+	/* The row is the icon's box: a flex line with a real height, like the
+	 * folded rail. The old `padding: 9px 0` with no height left the <a> 18px
+	 * tall in total -- the padding WAS the row, with nothing between the two
+	 * halves -- so the icons touched. */
+	body.upa.auto-fold #adminmenu li.menu-top > a,
+	body.upa.auto-fold #adminmenu a.menu-top {
+		display: flex;
+		align-items: center;
 		justify-content: center;
-		padding: 9px 0;
+		min-height: 40px;
+		padding: 0;
 	}
 
 	body.upa.auto-fold #adminmenuwrap,
@@ -1791,7 +1824,7 @@ body.upa.is-fullscreen-mode #adminmenuback {
 	}
 
 	body.upa.auto-fold .interface-interface-skeleton {
-		left: 64px;
+		left: var(--upa-rail-w, 48px);
 	}
 }
 
