@@ -756,6 +756,25 @@ body.upa #adminmenu #collapse-button .collapse-button-icon:after {
 	position: static;
 }
 
+/* The same WordPress 7.2 change as the menu icons: the collapse arrow became
+ * an inline <svg>, width="24" height="24", where this slot is 18px. It is not
+ * clipped here (the slot does not hide its overflow), so instead of a cropped
+ * mark it drew an oversized one sitting 2px BELOW the row's centre line --
+ * the arrow read as not vertically centred, which is exactly what it was.
+ *
+ * Measured: slot 18x18 centred on the button (offset 0), svg 24x24 with its
+ * centre 2px lower, overhanging 1px above the slot and 5px below. Sizing it to
+ * the slot puts it back on the same axis as the label and the menu icons. */
+body.upa #adminmenu #collapse-button .collapse-button-icon svg {
+	width: 100%;
+	height: 100%;
+	/* Core nudges this svg up a pixel (`position: relative; top: -1px`) to sit
+	 * its 24px mark in its own 34px row. Sized to an 18px slot that already
+	 * grid-centres its child, that nudge is just a 1px error -- measured: the
+	 * svg landed at 787.63 where the slot starts at 788.63. */
+	top: 0;
+}
+
 body.upa #adminmenu #collapse-button .collapse-button-label {
 	position: static;
 	padding: 0;
@@ -1135,6 +1154,31 @@ body.upa #wpadminbar .ab-top-menu > li > .ab-item:focus {
 	font-weight: 500;
 	background: transparent;
 	transition: background-color .12s ease, color .12s ease;
+}
+
+/*
+ * WordPress 7.2 MOVED the admin bar's hover background from the .ab-item to
+ * the <li> around it:
+ *
+ *   7.1.5   li:hover > .ab-item { background: #2c3338; color: #72aee6 }
+ *   7.2     li:hover > .ab-item { color: #72aee6 }
+ *           li:hover            { background: #2c3338 }
+ *
+ * The skin paints its own rounded pill on the .ab-item, which is where core
+ * used to put its colour -- so that override still landed, but core's new one
+ * did not, and the <li> has no radius. The result was core's dark #2c3338
+ * square painted BEHIND the skin's 9px-rounded pill, with the square's corners
+ * showing past it: four black corners on every hover.
+ *
+ * The <li> is a layout box here (float:none, height:auto), never a surface, so
+ * it is cleared rather than given a matching radius -- the pill is the whole
+ * hover affordance, and a radius on the li would just be a second rounded
+ * rectangle to keep in step with the first.
+ */
+body.upa #wpadminbar .ab-top-menu > li:hover,
+body.upa #wpadminbar .ab-top-menu > li.hover,
+body.upa #wpadminbar .ab-top-menu > li:focus-within {
+	background: transparent;
 }
 
 body.upa #wpadminbar .ab-top-menu > li:hover > .ab-item,
