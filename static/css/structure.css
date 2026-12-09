@@ -389,6 +389,28 @@ body.upa #adminmenu .wp-menu-image img {
 	filter: none;
 }
 
+/* WordPress 7.2 draws the CORE menu icons as an inline <svg> instead of a
+ * dashicon glyph: the slot gains the class `svg-icon` and holds an SVG with
+ * width="24" height="24" viewBox="0 0 24 24". Core's own slot is 36x34, so
+ * the 24px mark fits with room to spare -- but core also added
+ * `overflow: hidden` to that slot, and this skin sizes the slot to 18px for
+ * its own icon rhythm. 24 into 18 with the overflow hidden meant every core
+ * icon lost 6px off its right edge and 6px off its bottom: measured
+ * overflowRight 6, overflowBottom 6 on Dashboard, Posts, Media, Pages,
+ * Comments, SEO, Tools and Appearance. Plugin items still using a glyph were
+ * untouched, which is why only SOME icons looked cut.
+ *
+ * The skin already sized an <img> child (above) but had no rule for an <svg>
+ * child -- there was no such thing until 7.2 -- so the SVG kept its natural
+ * 24px. Size it to the slot instead of widening the slot: the mark carries
+ * viewBox="0 0 24 24", so scaling it draws the WHOLE icon smaller rather than
+ * cropping it. Percentages, not 18px, so it follows the slot wherever the
+ * slot changes size -- the folded rail uses a 20px slot. */
+body.upa #adminmenu .wp-menu-image svg {
+	width: 100%;
+	height: 100%;
+}
+
 body.upa #adminmenu li.wp-has-current-submenu .wp-menu-image,
 body.upa #adminmenu li.current .wp-menu-image {
 	opacity: 1;
