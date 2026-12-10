@@ -13,7 +13,7 @@ $manifest['description'] = __(
 
 $manifest['thumbnail']   = 'thumbnail.svg';
 
-$manifest['version']     = '1.1.75';
+$manifest['version']     = '1.1.76';
 $manifest['display']     = true;
 $manifest['standalone']  = true;
 

@@ -513,6 +513,27 @@ html[data-upa-mode="dark"] body.upa #wpadminbar .ab-item .ab-icon svg {
 	}
 }
 
+/* WordPress 7.2 draws CORE's own admin-bar glyphs as inline SVG inside
+ * `<span class="ab-icon svg-icon">`, stroked with `currentColor`, so they
+ * already follow whatever colour the item sets. The flattening above exists
+ * for PLUGIN logos drawn for stock wp-admin's near-black bar; applied to a
+ * core icon it repaints it black whatever it inherits -- on the accent
+ * "+ New" pill the white plus came out dark at 78% opacity. Core icons carry
+ * `.svg-icon` on their wrapper, so exempt exactly those and let currentColor
+ * do the work. */
+body.upa #wpadminbar .ab-item .ab-icon.svg-icon svg,
+html[data-upa-mode="dark"] body.upa #wpadminbar .ab-item .ab-icon.svg-icon svg {
+	filter: none;
+	opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+	html[data-upa-mode="system"] body.upa #wpadminbar .ab-item .ab-icon.svg-icon svg {
+		filter: none;
+		opacity: 1;
+	}
+}
+
 /* The avatar is a photograph, not an icon -- flattening it to a black
  * silhouette would be worse than leaving it alone. */
 body.upa #wpadminbar .ab-item img.avatar,
