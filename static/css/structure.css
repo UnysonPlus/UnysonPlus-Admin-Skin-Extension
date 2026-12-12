@@ -1872,6 +1872,21 @@ body.upa.is-fullscreen-mode #adminmenuback {
 		justify-content: center;
 	}
 
+	/* The same three brand-row rules as the folded rail. Without them the
+	 * arrow and the empty link still take slots in a 48px row, and centring
+	 * pushes the W off the left edge. */
+	body.upa.auto-fold .upa-brand-visit {
+		display: none;
+	}
+
+	body.upa.auto-fold .upa-brand-wp {
+		margin-right: 0;
+	}
+
+	body.upa.auto-fold .upa-brand:has(.upa-brand-wp-wrap) .upa-brand-link {
+		display: none;
+	}
+
 	/* The row is the icon's box: a flex line with a real height, like the
 	 * folded rail. The old `padding: 9px 0` with no height left the <a> 18px
 	 * tall in total -- the padding WAS the row, with nothing between the two
